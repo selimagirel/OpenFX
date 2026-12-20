@@ -21,8 +21,11 @@
     </header>
     <main>
       <aside>
-        <h3><i data-lucide="layout-grid"></i>Effects <small>93</small></h3>
+        <h3><i data-lucide="layout-grid"></i>Effects <small>108</small></h3>
         <div class="collection"><button id="attack">Attack</button><button id="astral">Astral</button><button id="ui">UI</button><button id="hud">HUD</button><button id="armory">Armory</button><button id="panels">Panels</button><button id="screens">Screens</button></div>
+        <div id="kitTools" hidden>
+          <button id="loadout">Loadout</button><button id="wall">Weapon wall</button>
+        </div>
         <section id="cards"></section>
       </aside>
       <article>
@@ -114,6 +117,7 @@
         </section>
       </aside>
     </main>
+    <dialog id="rack"><div><b>Armory</b><button id="return">Back to editor ✕</button></div><iframe title="Weapon loadout"></iframe></dialog>
     <div role="status" id="status" hidden></div>
     <script type="module" src="app.js"></script>
   </body>

@@ -30,7 +30,16 @@ In HUD and UI, choose Gilded Navy for warm brass on midnight blue or Arcade Nigh
 
 ### Armory
 
-Twelve original inventory icons use a 64 × 64 pixel grid. Each default loop is 36 frames at 18 FPS. The six palette stops tint the enchantment while keeping metal and leather distinct. Glow controls highlight intensity. Particles and New seed vary the motes. Use Mirror for the opposite facing and single-frame PNG for static inventory art. For even pixel widths, choose 64, 128, 192 or 256 px at 100% item size. The pivot is the center of the inventory tile.
+**Field Kit** adds 15 weapons. Go to **Armory** or append `#armory` to the editor URL. Click the stage to replay. Use **1×** to inspect the native pixels.
+
+1. Open **Weapon wall** to see the collection or download the full poster. Close the wall to return to the loadout.
+2. Select a weapon and choose **Equip** to fill its primary or sidearm slot. Click two equipment icons. Each new selection replaces the older choice. Equipment choices are inventory data and do not modify the weapon art.
+3. **Save kit** downloads your selections as JSON. **PNG** saves the trimmed weapon. **Edit in OpenFX** opens that weapon on the timeline.
+4. Adjust the effect palette, glow, particles, frame count and playback speed. Use **Preview and export** to choose **Weapon + FX**, **FX only**, **Weapon only · recoil** or **Still weapon**. For a single sprite, choose **Current frame PNG**.
+
+For separate layers, export **Weapon only · recoil** and **FX only** with identical settings. Keep the transparent frames. Both clips use 160 × 64 cells and a shared muzzle pivot in the JSON atlas. Overlay them at the same position with FX on top. The default cycle lasts 24 frames at 24 FPS.
+
+**Classic Armory** includes twelve inventory icons. These use a 64 × 64 pixel grid. Each default loop is 36 frames at 18 FPS. The six palette stops tint the enchantment while keeping metal and leather distinct. Glow controls highlight intensity. Particles and New seed vary the motes. Use Mirror for the opposite facing and single-frame PNG for static inventory art. For even pixel widths, choose 64, 128, 192 or 256 px at 100% item size. The pivot is the center of the inventory tile.
 
 See [Panels and nine-slice borders](../Panels.md) for placement and import instructions.
 

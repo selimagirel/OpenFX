@@ -1,6 +1,6 @@
 <h1 align="center">OpenFX</h1>
 <p align="center"><strong>Pixel art effects and game interfaces, made in your browser.</strong><br>
-93 presets · 7 collections · PNG sprite sheets, layers and JSON</p>
+108 presets · 7 collections · PNG sprite sheets, layers and JSON</p>
 
 <p align="center">
   <a href="https://openfx-vercel.vercel.app/"><b>Launch OpenFX ↗</b></a> &nbsp; · &nbsp;
@@ -13,6 +13,14 @@
 <p align="center"><a href="https://openfx-vercel.vercel.app/"><img src="docs/preview.gif" width="840" alt="OpenFX editor previewing a sword swing and palette changes"></a></p>
 
 Pick a sword swing, tune the hit frame, and export the trail for your own character. Or start with a complete menu and export the background, buttons and text as separate layers. The [first project guide](docs/guide.md) walks you through a fire sword from palette selection to playback in a game.
+
+## Armory · Field Kit 01
+
+[Watch all 15 weapons fire in 30 seconds](https://github.com/selimagirel/OpenFX/raw/refs/heads/main/docs/OpenFX-Armory.mp4) · [Loadout and export guide](docs/controls.md#armory)
+
+[![The OpenFX weapon wall with 15 pixel weapons](docs/gallery/armory.png)](docs/OpenFX-Armory.mp4)
+
+Open **Armory → Loadout** to choose a primary, a sidearm and two pieces of gear. Try **Rook 16** for a three-shot burst, **Crow 12** for a spread or **Vector** for a plasma beam. Export the weapon and effects together or as two aligned animations.
 
 ## Inside the editor
 
@@ -44,7 +52,7 @@ No package installation, build step or API key is required. A recent desktop bro
 | Astral | 10 | Event Horizon, Rune Gate, Lotus Pulse |
 | UI | 22 | Coin Collect, Combo Flame, Cooldown Wipe |
 | HUD | 21 | Ability Grid, Health Bar, Radar |
-| Armory | 12 | Winter Oath, Pyre Fang, Seraph Eye |
+| [Armory](docs/controls.md#armory) | 27 | Moss 76, Rook 16, Vector, Winter Oath |
 | [Panels](Panels.md) | 7 | Timber Pack, Grove Bar, Border Atlas with 32 nine-slice borders |
 | [Screens](Screens.md) | 11 | Main Menu, Night Market, Skill Tree |
 

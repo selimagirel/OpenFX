@@ -10,6 +10,7 @@ Run the app using the [local setup](README.md#run-locally). Keep changes focused
 | Catalog, dispatch and lighting | effects.js, radiance.js |
 | Attack paths, timing and actor alignment | attacks.js, motion.js, performance.js, anchors.js |
 | UI widgets and materials | ui.js, hud.js, gui.js |
+| Field Kit, loadout and projectile effects | fieldkit.js, guns.js, rack.html, shots.js |
 | Inventory sprites | armory.js, loot.js |
 | Panels and game screens | panels.js, screens.js, dusk.js |
 | Layer capture and monochrome output | layers.js, tones.js |
@@ -22,6 +23,7 @@ Run the dependency-free geometry regression with Node.js 22.7 or later.
 
 ```sh
 node tests/slash.mjs
+node tests/guns.mjs
 ```
 
 The test checks contact timing and blade connectivity across six resolutions, three clip lengths and three windup settings. It does not exercise browser compositing.

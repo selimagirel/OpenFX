@@ -1,3 +1,4 @@
+import {firstGun,gunSize} from './guns.js'
 import {tonePixels} from './tones.js'
 import {sizes,firstPanel} from './panels.js'
 import {firstScreen} from './screens.js'
@@ -5,6 +6,7 @@ import {render} from './effects.js'
 import {strToU8} from './fflate.js'
 
 export function extent(i,s){
+  if(i>=firstGun)return gunSize
   if(i>=firstScreen)return [320,180]
   if(i>=firstPanel&&s.wide)return [384,216]
   return sizes[i-firstPanel]||[]

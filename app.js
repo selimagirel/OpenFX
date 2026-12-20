@@ -1,3 +1,5 @@
+import {firstGun} from './guns.js'
+import {imgs,paint} from './fieldkit.js'
 import {tint} from './tones.js'
 import {extent,drawLayout,layerFiles} from './layers.js'
 import {screen,screens,firstScreen,screenState,act,hints} from './screens.js'
@@ -13,7 +15,7 @@ import { zipSync, strToU8 } from './fflate.js'
 const $ = (id) => document.getElementById(id),
   make = (tag) => document.createElement(tag)
 
-let id = firstScreen,
+let id = location.hash==="#armory"?firstGun:firstScreen,
   index = 0,
   playing = true,
   loop = true,
@@ -23,8 +25,8 @@ let id = firstScreen,
   last = 0,
   toast
 const defaults = (i) => ({
-  ...(i>=firstScreen?{game:screenState(),title:'DUSKWARD'}:{}),
-  ...(i>=firstPanel?{focus:3,health:80,charge:60,xp:54,level:12,reflect:true}:{}),
+  ...(i>=firstScreen&&i<firstGun?{game:screenState(),title:'DUSKWARD'}:{}),
+  ...(i>=firstPanel&&i<firstGun?{focus:3,health:80,charge:60,xp:54,level:12,reflect:true}:{}),
   theme:i>=20&&i<63?'Gilded Navy':undefined,
   materials:i>=20&&i<63?scheme('Gilded Navy'):undefined,
   mode: (i>=firstPanel||i>=42&&i<63)?0:undefined,
@@ -33,7 +35,7 @@ const defaults = (i) => ({
   tone:'color',
   scale: 1,
   timing: 1,
-  fps:i>=firstScreen?12:i>=63?18:24,
+  fps:i>=firstGun?24:i>=firstScreen?12:i>=63?18:24,
   res: i>=63?64:128,
   count:i===81?1:i>=firstPanel?24:i>=20?36:28,
   seed: 1,
@@ -82,6 +84,16 @@ for (const [key, title, min, max] of sliders) {
   )
 }
 function draw(el, i, t, state) {
+  if(i>=firstGun && el.parentElement?.classList.contains('firearm')){
+    const item=imgs[i-firstGun]
+    el.width=Math.max(44,item.w+10)
+    el.height=Math.max(32,item.h+6)
+    const ctx=el.getContext('2d')
+    if(state.flip){ctx.translate(el.width,0);ctx.scale(-1,1)}
+    paint(ctx,item,Math.floor((el.width-item.w)/2),Math.floor((el.height-item.h)/2))
+    tint(el,state.tone)
+    return
+  }
   if(i>=firstPanel){
     el.layout=drawLayout(el,i,t,state)
     tint(el,state.tone)
@@ -109,7 +121,8 @@ const cards = library.map((e, i) => {
     a = make('canvas')
   a.width = a.height = 96
   el.append(a, e.name)
-  $('cards').append(el)
+  if(i>=firstGun){el.classList.add('firearm');$('cards').insertBefore(el,$('cards').children[i-firstGun])}
+  else $('cards').append(el)
   draw(a, i, e.peak ** (1/settings[i].timing), settings[i])
   el.onclick = () => {
     id = i
@@ -158,7 +171,7 @@ function dimensions() {
       $('dims').textContent=w+' × '+h+' px · Separate PNGs + layers.json · '+($('format').selectedIndex===3?'current frame':s.count+' frames')
       return
     }
-    $('dims').textContent=($('format').selectedIndex===0?w*n+' × '+h*Math.ceil(s.count/n):w+' × '+h)+' px'+($('format').selectedIndex===2?'':id===81?' · 32 borders + guides':' · Slot coordinates included')
+    $('dims').textContent=($('format').selectedIndex===0?w*n+' × '+h*Math.ceil(s.count/n):w+' × '+h)+' px'+($('format').selectedIndex===2?'':id>=firstGun?' · Muzzle anchor included':id===81?' · 32 borders + guides':' · Slot coordinates included')
     return
   }
   $('dims').textContent =
@@ -268,11 +281,13 @@ function queue() {
   pending = requestAnimationFrame(rebuild)
 }
 const sections=['astral','attack','ui','hud','armory','panels','screens']
-const group=i=>i>=firstScreen?6:i>=firstPanel?5:i>=63?4:i>=42?3:Math.min(2,Math.floor(i/10))
+const group=i=>i>=firstGun?4:i>=firstScreen?6:i>=firstPanel?5:i>=63?4:i>=42?3:Math.min(2,Math.floor(i/10))
 sections.forEach((key,index)=>$(key).onclick=()=>{
-  cards[[0,10,20,42,63,firstPanel,firstScreen][index]].click()
+  cards[[0,10,20,42,firstGun,firstPanel,firstScreen][index]].click()
   $('cards').parentElement.scrollTop=0
+  if(location.hash==='#armory'&&index!==4)history.replaceState(null,'',location.pathname+location.search)
 })
+window.addEventListener('hashchange',()=>{if(location.hash==='#armory')$('armory').click()})
 function changeMode(mode){
   s.mode=mode
   $('mode').selectedIndex=mode
@@ -296,12 +311,12 @@ $('aspect').onchange=()=>{
   rebuild()
 }
 function panelOptions(){
-  const active=id>=firstPanel,atlas=id===81
+  const firearm=id>=firstGun,active=id>=firstPanel,atlas=id===81
   $('aspect').parentElement.hidden=!active||id>=firstScreen
   $('aspect').selectedIndex=s.wide?1:0
   $('tone').value=s.tone
-  for(let i of [3,4])$('format').options[i].hidden=!active
-  if(!active&&$('format').selectedIndex>=3)$('format').selectedIndex=0
+  for(let i of [3,4])$('format').options[i].hidden=!active||firearm
+  if((!active||firearm)&&$('format').selectedIndex>=3)$('format').selectedIndex=0
   $('native').hidden=!active
   $('res').parentElement.hidden=active
   $('fps').parentElement.hidden=atlas
@@ -315,7 +330,17 @@ function panelOptions(){
   $('stage').parentElement.classList.toggle('staticAtlas',atlas)
   $('palette').parentElement.querySelector('h4').textContent=atlas?'First column palette':'Palette'
   $('modeField').firstChild.textContent=active?'Content':'State / style'
-  $('screenFields').hidden=id<firstScreen
+  $('screenFields').hidden=id<firstScreen||firearm
+  $('amountField').hidden=true
+  if(firearm){
+    $('modeField').firstChild.textContent='Preview and export'
+    options($('mode'),['Weapon + FX','FX only','Weapon only · recoil','Still weapon'])
+    $('mode').selectedIndex=s.mode
+    $('density').parentElement.hidden=false
+    $('shuffle').hidden=false
+    $('flip').hidden=false
+    return
+  }
   if(id>=firstScreen){
     $('brand').hidden=id!==firstScreen
     $('logo').value=s.title
@@ -354,7 +379,7 @@ function panelOptions(){
   }
 }
 function widgetFields(){
-  $('backInfo').textContent=id>=firstScreen&&s.mode!==1?'Scene backdrop':'Transparent background' 
+  $('backInfo').textContent=id>=firstScreen&&id<firstGun&&s.mode!==1?'Scene backdrop':'Transparent background'
   if(id>=firstPanel)return
   const widget=widgets[id-42]
   $('modeField').hidden=!widget?.[5]
@@ -400,6 +425,7 @@ $('view').addEventListener('pointermove',e=>{
 })
 function indexTime(){return index/(frames.length-1)}
 function interact(e){
+  if(id>=firstGun){replay();return}
   if(id>=81)return
   if(id>=firstPanel){
     const r=$('view').getBoundingClientRect()
@@ -472,7 +498,7 @@ function move(e){
   live()
 }
 $('view').addEventListener('pointerdown',e=>{
-  if(id<firstScreen||s.mode===2)return
+  if(id<firstScreen||id>=firstGun||s.mode===2)return
   const [x,y]=xy(e),q=s.game,n=id-firstScreen
   const hit=frames[index].layout.buttons.findLast(v=>x>=v.x&&y>=v.y&&x<v.x+v.w&&y<v.y+v.h&&(n!==3||v.action!=='pick'||(y>=34&&y<=137)))
   if(hit?.action==='slide'||(!hit&&n===3)){
@@ -504,12 +530,13 @@ $('view').addEventListener('wheel',e=>{
   queue()
 },{passive:false})
 function init() {
+  $('kitTools').hidden=group(id)!==4
   const attack=group(id)===1,ui=group(id)>=2
   sections.forEach((key,i)=>$(key).setAttribute('aria-pressed',group(id)===i))
   cards.forEach((el,i)=>el.hidden=group(i)!==group(id))
   const preset=hud[id-20]?.[4]
   $('view').title=id===55?'Drag the thumb':id===56?'Toggle or drag to adjust':id>=42&&id<63?'Click to interact or replay':ui?'Click to replay':''
-  if(id>=firstScreen)$('view').title=hints[id-firstScreen]
+  if(id>=firstScreen&&id<firstGun)$('view').title=hints[id-firstScreen]
   $('view').style.touchAction=id>=42?'none':'auto'
   $('view').style.cursor=ui?'pointer':''
   $('field').hidden=!preset
@@ -600,7 +627,25 @@ $('prev').onclick = () => {
   pause(true)
   show((index + frames.length - 1) % frames.length)
 }
+const rack=$('rack'),embedded=rack.querySelector('iframe')
+function openRack(wall){
+  embedded.src='rack.html?'+Math.max(0,id-firstGun)+(wall?'#wall':'')
+  rack.showModal()
+}
+$('loadout').onclick=()=>openRack(false)
+$('wall').onclick=()=>openRack(true)
+$('return').onclick=()=>rack.close()
+rack.onclose=()=>embedded.removeAttribute('src')
+window.addEventListener('message',e=>{
+  if(!rack.open||e.source!==embedded.contentWindow||e.origin!==location.origin)return
+  const gun=e.data?.gun
+  if(!Number.isInteger(gun)||gun<0||gun>=library.length-firstGun)return
+  rack.close()
+  cards[firstGun+gun].click()
+  cards[firstGun+gun].scrollIntoView({block:'nearest'})
+})
 onkeydown = (e) => {
+  if(rack.open)return
   if(id===firstScreen+7&&s.game.binding>=0&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
     e.preventDefault()
     if(e.key!=='Escape'){
@@ -690,7 +735,8 @@ $('save').onclick = async () => {
       }
       if(atlas.layout){
         delete cfg.res
-        if(exportId>=firstScreen){
+        if(exportId>=firstGun){atlas.pivot=atlas.layout.muzzle}
+        else if(exportId>=firstScreen){
           const sample=make('canvas')
           sample.width=96;sample.height=48
           screen(sample,-1,0,cfg)
@@ -699,7 +745,7 @@ $('save').onclick = async () => {
           atlas.layout.templates=['ornate','plain'].map((style,i)=>({style,x:i*48,y:0,w:48,h:48,inset:i?4:22,image:'frames.png'}))
           atlas.layout.frames=atlas.layout.frames.filter(f=>f.x>=0&&f.x+f.w<=320&&f.y>=0&&f.y+f.h<=180)
         }
-        files['panel.png']=new Uint8Array(await (await png(list[0])).arrayBuffer())
+        if(exportId<firstGun)files['panel.png']=new Uint8Array(await (await png(list[0])).arrayBuffer())
         for(const rect of atlas.layout.borders||[]){
           const tile=make('canvas')
           tile.width=tile.height=32

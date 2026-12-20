@@ -1,3 +1,4 @@
+import {gunPresets,firstGun,drawGun} from './guns.js'
 import {screens,firstScreen,screen} from './screens.js'
 import {panels,firstPanel,panel} from './panels.js'
 import {armory,drawItem} from './armory.js'
@@ -21,6 +22,7 @@ export const library = [
   ...armory,
   ...panels,
   ...screens,
+  ...gunPresets,
 ].map(([name, type, hex, peak]) => ({ name, type, colors: hex.split(' ').map((h) => '#' + h), peak }))
 const { sin, cos, PI, sqrt, abs, pow, floor, round, min, max, exp } = Math,
   T = PI * 2
@@ -33,6 +35,7 @@ export function render(canvas, id, t, opts = {}) {
     s = canvas.width / 128
   c.resetTransform()
   c.clearRect(0, 0, canvas.width, canvas.height)
+  if(id>=firstGun)return drawGun(canvas,id-firstGun,t,{...opts,colors})
   if(id>=firstScreen)return screen(canvas,id-firstScreen,t,{...opts,colors})
   if(id>=firstPanel)return panel(canvas,id-firstPanel,t,{...opts,colors})
   if(id>=63)return drawItem(c,id-63,t,{...opts,colors})

@@ -417,9 +417,13 @@ p {
   }
 }
 @media (max-width: 760px) {
-  em,
-  a {
+  em {
     display: none;
+  }
+  header a {
+    margin-right: 0;
+    white-space: nowrap;
+    padding: 10px 0;
   }
   main {
     display: flex;
@@ -500,3 +504,21 @@ article.staticAtlas{grid-template-rows:1fr}
 #hint{line-height:1.55;color:#babcca}
 #aspectField{display:block;margin:12px 0} #aspect{margin-top:6px}
 #toneField{display:block;margin-bottom:14px} #tone{margin-top:6px}
+
+@media (max-width: 420px) {
+  header { gap: 5px; padding: 0 8px; }
+  header b { font-size: 18px; }
+  header > svg { width: 22px; }
+  header a { font-size: 11px; }
+  #save { font-size: 12px; padding: 0 8px; }
+  #save svg { display: none; }
+}
+#kitTools{display:flex;gap:6px;margin:10px 0}
+#kitTools button{flex:1;padding:0 4px;font-size:12px;color:var(--mint)}
+#cards .firearm{height:98px;background:#191822}
+#cards .firearm.selected{background:#102a25}
+#rack{width:min(95vw,1450px);height:94dvh;padding:0;background:#100f14;border:1px solid #45414b;border-radius:10px;color:white}
+#rack::backdrop{background:#000c}
+#rack>div{display:flex;justify-content:space-between;align-items:center;height:54px;padding:0 16px;background:#17171d}
+#rack b{font-size:16px;letter-spacing:0}
+#rack iframe{display:block;border:0;width:100%;height:calc(100% - 54px)}

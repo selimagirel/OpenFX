@@ -1,3 +1,4 @@
+import {discharge} from './shots.js'
 import {motion,hits} from './motion.js'
 export const attacks = [
  ['Samurai Slash','Quickdraw','540f45 b31a56 ff2954 ff847b ffd9ac ffffff',.44],
@@ -227,7 +228,7 @@ export function attack(id,t,{dot,line,disc,haze,arc,rnd,density,s,smooth,out,sat
     }
   }
   if(id===3){
-    const q=sat((t-.25)/.14),p=sat((t-.25)/.55)
+    const p=sat((t-.25)/.55)
     const kick=rise(.25,.32)-rise(.32,.53),a=.49*(1-rise(0,.2)+rise(.66,.97))-.31*kick
     const u=x+13*cos(a),v=y-3+13*sin(a)
     line(x,y-2,u,v,0,2)
@@ -235,29 +236,12 @@ export function attack(id,t,{dot,line,disc,haze,arc,rnd,density,s,smooth,out,sat
     line(x+2,y-1,u,v+1,1)
     if(t<.25)return
     const fire=motion(id,.25),muzzle=fire.gx+13,axis=fire.gy-3
-    const heat=1-smooth(p*3.6)
-    mist(muzzle+6,axis,p,19)
-    haze(u+7,v,21,2,heat*.79)
-    haze(44,axis,16,3,exp(-abs(t-.39)*34))
-    if(heat){
-      for(let j=0;j<8;j++){
-        const f=(rnd(j)-.5)*1.5,l=(9+11*rnd(j+4))*heat
-        line(u,v,u+l*cos(f),v+l*sin(f),j%3+2,.5,heat)
-      }
-      glint(u,v,7*heat)
-    }
-    if(q<1){
-      const X=muzzle+(44-muzzle)*q
-      line(max(muzzle,X-13),axis,X,axis,3)
-      line(max(muzzle,X-5),axis,X,axis,5)
-    }else{
-      scatter(44,axis,(t-.39)*2,16,21)
-      glint(44,axis,8*(1-rise(.39,.49)))
-    }
-    for(let j=0;j<7*density;j++){
-      const h=p*18*rnd(j+7)
-      disc(muzzle+p*16+sin(j+h)*2,axis-h,1+p*2,3,.24*(1-p))
-    }
+    discharge((t-.25)*.22/.14,44-muzzle,'sidearm',{
+      dot:(X,Y,...args)=>dot(muzzle+X,axis+Y,...args),
+      line:(X,Y,U,V,...args)=>line(muzzle+X,axis+Y,muzzle+U,axis+V,...args),
+      disc:(X,Y,...args)=>disc(muzzle+X,axis+Y,...args),
+      haze:(X,Y,...args)=>haze(muzzle+X,axis+Y,...args),rnd,density,dx:u-muzzle,dy:v-axis
+    })
     const U=fire.gx-19*p,V=axis+24*p-23*sin(p*PI)
     const cu=U+4*cos(p*16),cv=V+4*sin(p*16)
     line(U,V,cu,cv,1,1,1-p)

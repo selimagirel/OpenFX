@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Field Kit • OpenFX</title>
+<style>
+*{box-sizing:border-box}body{background:#100f14;color:#f7ead3;margin:0 auto;padding:22px 3%;max-width:1570px;font:15px monospace}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #433c38;padding-bottom:17px}b{color:#f3bd67}a{color:#73e8c3}main{display:grid;grid-template-columns:1.32fr 1fr;gap:26px}h1,h2,h3{margin:18px 0;letter-spacing:1px}h1,h2{font-size:22px}h3{font-size:14px;color:#e7c699}button{font:inherit;color:inherit;border:1px solid #534951;background:#231f24;cursor:pointer;padding:12px;border-radius:4px}button:hover,button:focus-visible{border-color:#ffda96}button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #ffcf73;background:#ab8c68}#list,#kit,#gear{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}#list button{background:#886d58;color:#1b1117;font-weight:bold;border:2px solid #654d40;padding:7px 2px 10px;font-size:14px}#list button:hover{background:#a78a70}#list button[aria-pressed=true]{background:#b69770}canvas{display:block;width:100%;image-rendering:pixelated}#focus{background:#878975;border:4px solid #49463e}nav{margin:12px 0}nav button{flex:auto}#equip{color:#20131b;background:#ffd18a;font-weight:bold}#kit button{padding:8px 3px;font-size:13px}#gear{grid-template-columns:repeat(5,1fr)}#gear button{padding:4px;font-size:12px}#gear canvas,#kit canvas{background:#827366;margin-bottom:6px}small{color:#d4bb9f}#detail{min-width:0}#hint{min-height:20px;color:#85e7c6;font-size:13px}dialog{background:#18151a;color:#f4eddc;border:1px solid #897762;width:min(94vw,1220px)}dialog canvas{max-height:76vh;object-fit:contain}dialog::backdrop{background:#000c}
+@media(max-width:900px){main{display:flex;flex-direction:column}#detail{order:-1}header{flex-wrap:wrap}nav{flex-wrap:wrap}button{font-size:13px}small{font-size:11px}}
+</style>
+<header><strong>OPEN<span style="color:#68ffcf">FX</span> &nbsp; / &nbsp; <b>FIELD KIT 01</b></strong><a href="https://x.com/SelimPy">Built by Selim.py ↗</a><button id="wall">View armory wall</button></header>
+<main><div><section><h1>ARMORY</h1><small>15 WEAPONS</small></section><div id="list"></div></div>
+<div id="detail"><section><h2></h2><small id="info"></small></section>
+<canvas id="focus" width="160" height="64"></canvas>
+<nav><button id="prev" aria-label="Previous weapon">←</button><button id="next" aria-label="Next weapon">→</button><button id="test">Preview FX</button><button id="png">PNG ↓</button><button id="equip">Equip</button></nav>
+<section><h3>LOADOUT</h3><button id="save">Save kit ↓</button></section><div id="kit"></div>
+<h3>EQUIPMENT &nbsp; <small>SELECT TWO</small></h3><div id="gear"></div><p id="hint" role=status></p></div></main>
+<dialog><nav><button id="poster">Download wall PNG</button><button id="close">Close</button></nav></dialog>
+<script type="module">
+import {names,types,gear,imgs,parts,paint,draw,wall} from './fieldkit.js'
+import {drawGun,gunPresets} from './guns.js'
+const $=s=>document.querySelector(s)
+function make(w,h){return Object.assign(document.createElement('canvas'),{width:w,height:h})}
+let chosen=1,kit=[1,10,4,6],anim=0
+try{let v=JSON.parse(localStorage.getItem('fieldkit'));if(v?.length===4&&v.every((x,i)=>Number.isInteger(x)&&x>=0&&x<(i<2?15:10)))kit=v}catch{}
+const side=i=>[9,10,11,12,14].includes(i)
+function tile(el,I,name,w,h,fn){
+ const b=document.createElement('button'),v=make(w,h),c=v.getContext('2d')
+ draw(c,I,Math.floor((w-I.w)/2),Math.floor((h-I.h)/2)-1)
+ b.append(v,name);el.append(b);b.onclick=fn;return b
+}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+function display(f=0){
+ const i=chosen,I=imgs[i],v=$('#focus'),c=v.getContext('2d')
+ v.style.background='#191724'
+ drawGun(v,i,f/24,{colors:gunPresets[i][2].split(' ').map(v=>'#'+v),mode:0,seed:1,density:.65,glow:.72})
+
+}
+function select(i){
+ clearInterval(anim);chosen=(i+15)%15;display()
+ $('h2').textContent=names[chosen];const I=imgs[chosen]
+ $('#info').textContent=types[chosen]+' / '+I.w+' × '+I.h+' px'
+ Array.from($('#list').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===chosen))
+}
+function refresh(){
+ $('#kit').replaceChildren()
+ kit.forEach((i,j)=>tile($('#kit'),j>1?parts[i]:imgs[i],['Primary','Sidearm','Gear A','Gear B'][j]+' · '+(j>1?gear[i]:names[i]),96,40,()=>j<2?select(i):$('#gear').children[i].focus()))
+ $('#kit').style.gridTemplateColumns='repeat(2,1fr)'
+ Array.from($('#gear').children).forEach((b,i)=>b.setAttribute('aria-pressed',kit.slice(2).includes(i)))
+ try{localStorage.setItem('fieldkit',JSON.stringify(kit))}catch{}
+}
+imgs.forEach((I,i)=>tile($('#list'),I,names[i],96,44,()=>select(i)))
+parts.forEach((I,i)=>tile($('#gear'),I,gear[i],32,24,()=>{if(!kit.slice(2).includes(i)){kit[2]=kit[3];kit[3]=i;refresh()}$('#hint').textContent=gear[i]+' equipped · Click again for PNG';if(window.last===i){const v=make(I.w,I.h);paint(v.getContext('2d'),I,0,0);download(v.toDataURL(),gear[i]+'.png');window.last=-1}else window.last=i}))
+$('#equip').onclick=()=>{kit[+side(chosen)]=chosen;refresh();$('#hint').textContent=names[chosen]+' equipped'}
+$('#prev').onclick=()=>select(chosen-1);$('#next').onclick=()=>select(chosen+1)
+$('#png').onclick=()=>{const I=imgs[chosen],v=make(I.w,I.h);paint(v.getContext('2d'),I,0,0);download(v.toDataURL(),names[chosen]+'.png')}
+$('#test').onclick=()=>{clearInterval(anim);let f=0;anim=setInterval(()=>{display(++f%24);if(f===48)clearInterval(anim)},1000/24)}
+$('#save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({primary:names[kit[0]],sidearm:names[kit[1]],equipment:kit.slice(2).map(i=>gear[i])},null,2)),'fieldkit.json')
+const poster=wall();$('dialog').append(poster);$('#poster').onclick=()=>download(poster.toDataURL(),'armory-wall.png');$('#close').onclick=()=>$('dialog').close();$('#wall').onclick=()=>$('dialog').showModal()
+select(Number(location.search.slice(1))||0);refresh()
+if(parent!==window){
+ const edit=document.createElement('button')
+ edit.textContent='Edit in OpenFX'
+ edit.onclick=()=>parent.postMessage({gun:chosen},location.origin)
+ document.querySelector('header').prepend(edit)
+}
+if(location.hash==='#wall')$('dialog').showModal()
+</script></html>
