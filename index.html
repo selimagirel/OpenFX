@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OpenFX • Pixel Effect Studio</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="icons.js"></script>
+  </head>
+  <body>
+    <header>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="#68ffcf">
+        <path d="M12 0h5v7h3v4h5v3h6v4h-7v3h-5v5h-2v6h-5v-7H9v-5H5v-2H0v-5h6v-3h4V6h2z" />
+        <path fill="black" d="M13 11h4v3h3v4h-4v3h-4v-4h-2v-3h3z" />
+        <path d="M26 0h3v3h3v3h-3v3h-3V6h-3V3h3z" /></svg
+      ><b>Open<span>FX</span></b
+      ><em>Pixel effect studio</em>
+      <div class="grow"></div>
+      <a href="https://x.com/SelimPy" target="_blank" rel="noopener">Built by Selim.py ↗</a
+      ><button id="save" class="main"><i data-lucide="download"></i> Export FX</button>
+    </header>
+    <main>
+      <aside>
+        <h3><i data-lucide="layout-grid"></i>Effects <small>93</small></h3>
+        <div class="collection"><button id="attack">Attack</button><button id="astral">Astral</button><button id="ui">UI</button><button id="hud">HUD</button><button id="armory">Armory</button><button id="panels">Panels</button><button id="screens">Screens</button></div>
+        <section id="cards"></section>
+      </aside>
+      <article>
+        <div id="stage">
+          <div class="bar">
+            <div>
+              <h1 id="name"></h1>
+              <div id="sub"></div>
+            </div>
+            <div class="grow"></div>
+            <button title="Toggle stage grid" id="grid" class="on"><i data-lucide="grid-3x3"></i></button
+            ><button id="bg" title="Switch background"><i data-lucide="contrast"></i></button
+            ><button id="full" title="Expand preview"><i data-lucide="maximize"></i></button>
+          </div>
+          <div id="space">
+            <div id="frame"><canvas id="view"></canvas></div>
+          </div>
+          <div class="bar bottom">
+            <button id="character" title="Toggle character preview · exports contain FX only">Character</button>
+            <button id="flip" title="Mirror"><i data-lucide="flip-horizontal-2"></i></button
+            ><button id="shuffle"><i data-lucide="shuffle"></i> New seed</button>
+            <div class="grow"></div>
+            <button id="native" hidden>1×</button><button id="minus" aria-label="Zoom out">−</button><button id="zoom">100%</button
+            ><button id="plus" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <footer>
+          <div class="bar">
+            <h3><i data-lucide="film"></i>Timeline</h3>
+            <div class="grow"></div>
+            <button id="prev" title="Previous"><i data-lucide="skip-back"></i></button
+            ><button class="main" id="play" title="Play or pause (Space)"></button
+            ><button id="next" title="Next"><i data-lucide="skip-forward"></i></button
+            ><button class="on" id="loop" title="Loop"><i data-lucide="repeat"></i></button>
+            <div class="grow"></div>
+            <output id="counter"></output>
+          </div>
+          <div id="strip"></div>
+          <input id="seek" aria-label="Frame" type="range" min="0" step="1" />
+        </footer>
+      </article>
+      <aside class="right">
+        <h3>
+          <i data-lucide="sliders-horizontal"></i>Inspector<button title="Reset effect" id="reset">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </h3>
+        <section>
+          <h4>Animation</h4>
+          <div class="pair">
+            <label>Resolution<select id="res"></select></label
+            ><label>Playback<select id="fps"></select></label>
+          </div>
+          <label id="aspectField" hidden>Canvas<select id="aspect"><option>Native panel</option><option>16:9 · 384 × 216</option></select></label>
+          <label id="field" hidden>Label<input id="label" type="text" maxlength="6"></label><label id="modeField" hidden>State / style<select id="mode"></select></label>
+          <label id="amountField" class="range" hidden>Amount<span id="amountV"></span><input type="range" id="amount" min="0" max="100"></label>
+          <div id="screenFields" hidden><label id="brand">Logo<input id="logo" maxlength="14"></label><p id="hint"></p></div><div id="panelOptions"></div><div id="ranges"></div>
+        </section>
+        <section>
+          <h4>Palette</h4>
+          <label id="toneField">Color style<select id="tone">
+            <option value="color">Full color</option>
+            <option value="graphite">Monochrome · Graphite</option>
+            <option value="paper">Monochrome · Paper</option>
+            <option value="sage">Monochrome · Sage</option>
+          </select></label>
+          <div id="materials" hidden>
+            <label>GUI theme<select id="theme"></select></label>
+            <div id="paints"></div>
+            <h4>Effect colors</h4>
+          </div>
+          <select id="palette" aria-label="Palette"></select>
+          <div id="colors"></div>
+          <div class="legend">Shadow<span>Highlight</span></div>
+        </section>
+        <section>
+          <h4>Output</h4>
+          <label
+            >Format<select id="format">
+              <option>Sprite sheet + JSON</option>
+              <option>Individual PNGs + JSON</option>
+              <option>Current frame PNG</option>
+              <option>Layered PNGs · current frame</option>
+              <option>Layered PNGs · animation</option>
+            </select></label
+          >
+          <div id="dims"></div>
+          <p><i data-lucide="layers"></i> <span id="backInfo">Transparent background</span></p>
+        </section>
+      </aside>
+    </main>
+    <div role="status" id="status" hidden></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
