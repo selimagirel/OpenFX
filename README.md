@@ -3,13 +3,14 @@
 93 presets · 7 collections · PNG sprite sheets, layers and JSON</p>
 
 <p align="center">
+  <a href="https://openfx-vercel.vercel.app/"><b>Launch OpenFX ↗</b></a> &nbsp; · &nbsp;
   <a href="https://github.com/selimagirel/OpenFX/raw/refs/heads/main/docs/OpenFX-Showcase.mp4"><b>Watch the 30-second demo</b></a> &nbsp; · &nbsp;
   <a href="docs/guide.md">First project</a> &nbsp; · &nbsp;
   <a href="docs/controls.md">Controls</a> &nbsp; · &nbsp;
   <a href="https://github.com/selimagirel/OpenFX/archive/refs/heads/main.zip">Download ZIP</a>
 </p>
 
-<p align="center"><a href="docs/OpenFX-Showcase.mp4"><img src="docs/preview.gif" width="840" alt="OpenFX editor previewing a sword swing and palette changes"></a></p>
+<p align="center"><a href="https://openfx-vercel.vercel.app/"><img src="docs/preview.gif" width="840" alt="OpenFX editor previewing a sword swing and palette changes"></a></p>
 
 Pick a sword swing, tune the hit frame, and export the trail for your own character. Or start with a complete menu and export the background, buttons and text as separate layers. The [first project guide](docs/guide.md) walks you through a fire sword from palette selection to playback in a game.
 
