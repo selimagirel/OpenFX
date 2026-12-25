@@ -1,3 +1,4 @@
+import {pad,braid} from './details.js'
 import {inventorySprite} from './gui.js'
 // HUD presets share the UI rasterizer, including its single-pixel bevels.
 const sky='0c1429 1c3054 356ca8 4fb6ef a2eeff f5ffff'
@@ -14,11 +15,11 @@ export const widgets=[
  ['XP Strip','Meters',orchid,.72,'12',null,'Progress',74],
  ['Wave Clock','Meters',sky,.33,'30',['Countdown','Wave']],
  ['Ability Grid','Slots',mint,.35,'',['Cycle','Slot 1','Slot 2','Slot 3','Disabled']],
- ['Key Glyph','Slots',sky,.45,'E',['Tap','Hold','Locked']],
+ ['Key Glyph','Slots',sky,.45,'E',['Tap','Hold','Locked','Keycap','Gamepad','D-pad']],
  ['Deck Rack','Slots',orchid,.5,'NEXT',['Cycle','Left','Center','Right']],
  ['Portrait','Slots',orchid,.64,'',['Blink','Damage','Happy']],
  ['Action Button','Controls',mint,.36,'ACCEPT',['Cycle','Rest','Hover','Pressed','Locked']],
- ['Window Frame','Navigation',sky,.32,'ITEMS',['Open','Collapsed','Closed'],'Width',86],
+ ['Window Frame','Navigation',sky,.32,'ITEMS',['Open','Collapsed','Closed','Braided 1-bit','Brass trim'],'Width',86],
  ['Tab Strip','Navigation',orchid,.4,'',['Cycle','Gear','Map','Log']],
  ['Scroll Rail','Navigation',sky,.52,'',['Auto','Manual'],'Position',65],
  ['Settings','Controls',mint,.57,'',['Auto','Both on','Both off','FX only','HUD only'],'Volume',70],
@@ -139,6 +140,32 @@ export function drawWidget(id,t,opts,tools){
    }
  }
  if(id===7){
+   if(mode>=3){
+     const down=blink>.8,dy=down?2:0
+     if(mode===3){
+       const w=min(116,max(30,label.length*6+16)),x=64-w/2,y=48+dy
+       box(x+2,51,w-4,31,M.Muted)
+       box(x+2,y,w-4,30,M.Mana);box(x,y+2,w,26,M.Mana)
+       box(x+2,y+1,w-4,28,M.Ink);box(x+1,y+2,w-2,26,M.Ink)
+       box(x+3,y+3,w-6,24,down?M.Panel:M.Raised)
+       box(x+4,y+3,w-8,1,M.Muted);box(x+3,y+29,w/2-5,1,M.Ink)
+       text(label,64,y+15,1,M.Text)
+     }else if(mode===4){
+       for(let i=0;i<4;i++){
+         const active=i===F(t*4)%4
+         pad(px,64+[0,17,-17,0][i],64+[17,0,0,-17][i],i,active,M.Ink,active?M.Text:M.Muted,M.Panel,[M.Mana,M.Health,M.Magic,M.XP][i])
+       }
+     }else{
+       box(56,42,17,45,M.Ink);box(42,56,45,17,M.Ink)
+       for(let i=0;i<4;i++){
+         const dx=[0,1,0,-1][i],dy=[-1,0,1,0][i],on=i===F(t*4)%4
+         for(let j=2;j<=20;j++)for(let k=-6;k<=6;k++)if(j>=abs(k))
+           px(64+dx*j+dy*k,64+dy*j+dx*k,on?M.Mana:j===20||abs(k)===6?M.Muted:M.Raised)
+         for(let j=0;j<4;j++)for(let k=-j;k<=j;k++)px(64+dx*(16-j)+dy*k,64+dy*(16-j)+dx*k,on?M.Ink:M.Text)
+       }
+     }
+     return
+   }
    const press=mode===2?0:step(.29,.39)-step(.61,.76)
    plate(56,58,44,44)
    if(mode===2)lock(56,58);else{box(39,41,34,34,M.Magic,.21);inventorySprite(px,56,58,4,M)}
@@ -217,6 +244,17 @@ export function drawWidget(id,t,opts,tools){
  }
  if(id===11){
    const w=84+R(amount*32),l=64-w/2
+   if(mode>=3){
+     const mono=mode===3,ink=mono?'#101010':M.Ink,trim=mono?'#fafafa':M.Trim
+     const l=64-F(w/2)
+     box(l+1,42,w-2,44,ink);box(l,43,w,42,ink)
+     for(const y of [43,84])box(l+3,y,w-6,1,trim)
+     for(const x of [l+1,l+w-2])box(x,44,1,40,trim)
+     braid(px,l,42,w,44,ink,trim,mono?trim:M.Gold)
+     text(label,64,63,1,trim)
+     if(blink>.5)for(let j=0;j<4;j++)box(61+j,73+j,7-2*j,1,trim)
+     return
+   }
    if(mode!==2){
      // Fixed 5 px corner tiles, stretching edge and central fill.
      plate(64,mode?43:64,w,mode?20:62)

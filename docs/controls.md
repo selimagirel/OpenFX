@@ -52,3 +52,9 @@ Screens are 320 × 180 (16:9). In Panels, Canvas lets you keep a component at it
 Select **Layered PNGs · current frame** for a single editable stack, or **Layered PNGs · animation** for all timeline frames. Each ZIP contains preview.png, layers.json, and transparent, cropped PNGs. Layer names identify visual groups such as slots, buttons, icons, text, and frame decorations. A group may include related details such as the glint on a label. Read frames in order, clearing the canvas between frames. For each layer draw its file at x,y at native size in ascending z order, using normal source-over blending. A layer may be absent in a frame. Identical images can be referenced more than once. Layout rectangles include widescreen offsets. For nine-slice templates, use the existing Sprite sheet + JSON format.
 
 Color style applies to all presets. Graphite uses neutral grays, Paper is a four-tone warm monochrome, and Sage is a tinted green ramp. They retain the original palette and alpha. Switch to Full color to undo. Color style is saved separately per preset.
+
+## Screen collection
+
+Choose **Screens** and select one of 36 templates. Click inside the preview to change the sample state. For a consistent set, pick **Classic** in Screen style on each template before customizing its swatches. To compare material treatments, try Royal Ivy, Sea Glass, Rosewood or Winter Pine on Guild Satchel.
+
+Use the [screen guide](../Screens.md) for individual controls and export details. For local development open `/#hero` to jump directly to Hero Maker.

@@ -1,6 +1,6 @@
 <h1 align="center">OpenFX</h1>
 <p align="center"><strong>Pixel art effects and game interfaces, made in your browser.</strong><br>
-108 presets · 7 collections · PNG sprite sheets, layers and JSON</p>
+133 presets · 7 collections · PNG sprite sheets, layers and JSON</p>
 
 <p align="center">
   <a href="https://openfx-vercel.vercel.app/"><b>Launch OpenFX ↗</b></a> &nbsp; · &nbsp;
@@ -13,6 +13,16 @@
 <p align="center"><a href="https://openfx-vercel.vercel.app/"><img src="docs/preview.gif" width="840" alt="OpenFX editor previewing a sword swing and palette changes"></a></p>
 
 Pick a sword swing, tune the hit frame, and export the trail for your own character. Or start with a complete menu and export the background, buttons and text as separate layers. The [first project guide](docs/guide.md) walks you through a fire sword from palette selection to playback in a game.
+
+## 36 game screens · 15 new examples
+
+[Watch the 30-second launch film](https://github.com/selimagirel/OpenFX/raw/refs/heads/main/docs/OpenFX-Screens.mp4) · [Explore the screen controls](Screens.md) · [Layer export guide](docs/controls.md)
+
+[![Fifteen new OpenFX screens, from Hero Maker to Ready Room](docs/gallery/guild.png)](docs/OpenFX-Screens.mp4)
+
+Open **Screens → Hero Maker** to name a hero, swap colors and turn the sprite. Try **Formation** to trade party positions or **Blueprint Dock** to place buildings. Switch between Classic and seven material finishes in the inspector. Export a complete 320 × 180 scene or extract individual elements with their positions.
+
+The previews use local example data. Connect the exported art to your own game logic for rewards, saving and multiplayer.
 
 ## Armory · Field Kit 01
 
@@ -30,7 +40,7 @@ Open **Armory → Loadout** to choose a primary, a sidearm and two pieces of gea
 | **Skill Tree · Star Path** | **Dialogue · Lyra** |
 | ![Branching skill tree with unlocks and point counter](docs/gallery/skills.png) | ![Character portrait and dialogue over a moonlit lake](docs/gallery/dialogue.png) |
 
-Explore [all 11 screens](Screens.md) or build a custom layout with [panels and nine-slice borders](Panels.md).
+Explore [all 36 screens](Screens.md) or build a custom layout with [panels and nine-slice borders](Panels.md).
 
 ## Run locally
 
@@ -54,7 +64,7 @@ No package installation, build step or API key is required. A recent desktop bro
 | HUD | 21 | Ability Grid, Health Bar, Radar |
 | [Armory](docs/controls.md#armory) | 27 | Moss 76, Rook 16, Vector, Winter Oath |
 | [Panels](Panels.md) | 7 | Timber Pack, Grove Bar, Border Atlas with 32 nine-slice borders |
-| [Screens](Screens.md) | 11 | Main Menu, Night Market, Skill Tree |
+| [Screens](Screens.md) | 36 | Guild Satchel, Input Lab, Night Market |
 
 ## Export
 

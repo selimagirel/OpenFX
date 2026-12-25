@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {guild,respond} from '../guild.js'
+import {signature,finishes} from '../finishes.js'
+assert.equal(guild.length,15)
+assert.equal(signature.length,36)
+for(const style of signature)assert.ok(finishes[style])
+const q={pick:0,tab:0,gold:750}
+const click=(k,i=0)=>respond(q,k,i)
+click('turn',-1);assert.equal(q.face,3)
+click('dye',14);assert.deepEqual(q.dyes,[0,1,4])
+click('swap',0);click('swap',5);assert.deepEqual(q.crew,[5,1,2,3,4,0])
+for(let j=0;j<10;j++)click('add',2)
+assert.equal(q.decks[0].length,8)
+click('drop');assert.equal(q.decks[0].length,7)
+click('draw',10);assert.equal(q.loot.length,10);assert.equal(q.gold,650)
+click('day');assert.equal(q.pick,0)
+click('gift');click('day');assert.equal(q.pick,1)
+click('site',100);click('site',112);assert.equal(q.gold,635)
+click('demolish');click('site',100);assert.deepEqual(q.sites,{})
+click('villagers',8);assert.equal(q.scroll,4)
+click('read',3);click('accept',3);assert.ok(q.read[3]&&q.taken[3])
+for(let j=0;j<3;j++)click('spell',2)
+assert.equal(q.mp,6);click('use',1);assert.equal(q.mp,42)
+click('ready');assert.ok(q.ready)
+console.log('Guild tests passed')

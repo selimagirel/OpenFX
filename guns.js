@@ -1,7 +1,7 @@
 import {names,types,imgs,paint} from './fieldkit.js'
 import {discharge} from './shots.js'
 import {lighting} from './radiance.js'
-export const firstGun=93
+export const firstGun=118
 export const gunPresets=names.map((name,i)=>[name,types[i],i>=12?
  '1a0e31 782077 ff137c ff50ab ffbcff ffffff':'291626 9e3832 f97022 ffb039 ffe989 ffffff',.22])
 export const gunSize=[160,64]

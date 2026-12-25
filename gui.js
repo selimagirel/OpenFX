@@ -1,5 +1,10 @@
+import {finishes} from './finishes.js'
 // Material roles are independent of each animation's six light and accent stops.
 export const themes = {
+  ...Object.fromEntries(Object.entries(finishes).map(([name,ramp])=>{
+    const stops=ramp.split(' ')
+    return [name,[0,1,2,3,3,4,5,10,11,7,12].map(i=>stops[i]).join(' ')]
+  })),
   'Gilded Navy': '080f27 162442 283a5d 7285ac dfa264 ffe4a5 e1efff f25968 53bcff 56dc9f ce95ff',
   'Arcade Night': '08061f 101133 27234c 67658e f7c531 fff592 faf6ff ff3654 2bafff 39ef85 fe7fc3'
 }

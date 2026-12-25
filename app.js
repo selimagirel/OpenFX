@@ -1,8 +1,9 @@
+import {finishes,signature,swatches} from './finishes.js'
 import {firstGun} from './guns.js'
 import {imgs,paint} from './fieldkit.js'
 import {tint} from './tones.js'
 import {extent,drawLayout,layerFiles} from './layers.js'
-import {screen,screens,firstScreen,screenState,act,hints} from './screens.js'
+import {classicColors,screen,screens,firstScreen,screenState,act,hints} from './screens.js'
 import {firstPanel} from './panels.js'
 import {themes,scheme,roles} from './gui.js'
 import {widgets} from './hud.js'
@@ -15,7 +16,7 @@ import { zipSync, strToU8 } from './fflate.js'
 const $ = (id) => document.getElementById(id),
   make = (tag) => document.createElement(tag)
 
-let id = location.hash==="#armory"?firstGun:firstScreen,
+let id = location.hash==="#armory"?firstGun:location.hash==="#hero"?firstScreen+21:location.hash==="#forge"?firstScreen+15:location.hash==="#satchel"?firstScreen+11:firstScreen,
   index = 0,
   playing = true,
   loop = true,
@@ -25,7 +26,7 @@ let id = location.hash==="#armory"?firstGun:firstScreen,
   last = 0,
   toast
 const defaults = (i) => ({
-  ...(i>=firstScreen&&i<firstGun?{game:screenState(),title:'DUSKWARD'}:{}),
+  ...(i>=firstScreen&&i<firstGun?{game:screenState(),finish:signature[i-firstScreen],title:'DUSKWARD'}:{}),
   ...(i>=firstPanel&&i<firstGun?{focus:3,health:80,charge:60,xp:54,level:12,reflect:true}:{}),
   theme:i>=20&&i<63?'Gilded Navy':undefined,
   materials:i>=20&&i<63?scheme('Gilded Navy'):undefined,
@@ -48,7 +49,22 @@ const defaults = (i) => ({
 let settings = library.map((_, i) => defaults(i))
 try {
   const data = JSON.parse(localStorage.getItem('openfx-1'))
-  if(data?.[firstScreen+7]?.game)data[firstScreen+7].game.binding=-1
+  // Insert new screens before guns without changing old weapon or palette selections.
+  if(Array.isArray(data)&&[108,110,118].includes(data.length)){
+    const count=library.length-data.length,start=firstGun-count
+    for(const item of data)if(item?.palette>start)item.palette+=count
+    data.splice(start,0,...Array(count).fill(null))
+  }
+  if(Array.isArray(data))for(let i=firstScreen;i<firstGun;i++){
+    const old=data[i]
+    if(old&&!old.palette)old.colors=finishes[old.finish]?swatches(old.finish).slice(0,6):old.finish==="Classic"?classicColors(i-firstScreen):defaults(i).colors
+  }
+  const prefs=data?.[firstScreen+7]?.game
+  if(prefs){
+    prefs.binding=-1
+    prefs.open=false
+    if(prefs.values.length===6)prefs.values.push(0,0,0,65,1,1)
+  }
   if (Array.isArray(data)) settings = settings.map((base,i) => ({
     ...base,...data[i],palette:data[i]?.palette===data.length+1 ? library.length+1 : data[i]?.palette || 0
   }))
@@ -232,6 +248,15 @@ function rebuild() {
   $('flip').classList.toggle('on', s.flip)
   show(Math.min(index, s.count - 1))
 }
+options($('finish'),[...Object.keys(finishes),'Classic'])
+$('finish').onchange=()=>{
+  s.finish=$('finish').value
+  s.palette=0
+  s.colors=classicColors(id-firstScreen)
+  if(s.finish!=='Classic')s.colors=swatches(s.finish).slice(0,6)
+  palette()
+  rebuild()
+}
 options($('theme'), [...Object.keys(themes),'Custom'])
 $('theme').lastElementChild.disabled=true
 $('theme').onchange=()=>{
@@ -285,7 +310,7 @@ const group=i=>i>=firstGun?4:i>=firstScreen?6:i>=firstPanel?5:i>=63?4:i>=42?3:Ma
 sections.forEach((key,index)=>$(key).onclick=()=>{
   cards[[0,10,20,42,firstGun,firstPanel,firstScreen][index]].click()
   $('cards').parentElement.scrollTop=0
-  if(location.hash==='#armory'&&index!==4)history.replaceState(null,'',location.pathname+location.search)
+  if(location.hash==="#hero"||location.hash==="#forge"||location.hash==="#satchel"||location.hash==="#armory"&&index!==4)history.replaceState(null,'',location.pathname+location.search)
 })
 window.addEventListener('hashchange',()=>{if(location.hash==='#armory')$('armory').click()})
 function changeMode(mode){
@@ -342,7 +367,10 @@ function panelOptions(){
     return
   }
   if(id>=firstScreen){
+    $('finish').value=s.finish
     $('brand').hidden=id!==firstScreen
+    $('heroField').hidden=id!==firstScreen+21
+    if(id===firstScreen+21)$('heroName').value=s.game.name??'LYRA'
     $('logo').value=s.title
     $('hint').textContent=hints[id-firstScreen]
     $('shuffle').hidden=false
@@ -472,6 +500,10 @@ $('label').oninput=()=>{
   queue()
 }
 $('label').onblur=()=>{$('label').value=s.label||''}
+$('heroName').oninput=()=>{
+  s.game.name=$('heroName').value=$('heroName').value.toUpperCase().replace(/[^A-Z0-9 .+-]/g,'')
+  queue()
+}
 $('logo').oninput=()=>{
   $('logo').value=$('logo').value.toUpperCase().replace(/[^A-Z0-9 .+-]/g,'')
   s.title=$('logo').value
@@ -501,15 +533,21 @@ $('view').addEventListener('pointerdown',e=>{
   if(id<firstScreen||id>=firstGun||s.mode===2)return
   const [x,y]=xy(e),q=s.game,n=id-firstScreen
   const hit=frames[index].layout.buttons.findLast(v=>x>=v.x&&y>=v.y&&x<v.x+v.w&&y<v.y+v.h&&(n!==3||v.action!=='pick'||(y>=34&&y<=137)))
-  if(hit?.action==='slide'||(!hit&&n===3)){
+  if(hit?.action==='slide'||(!hit&&(n===3||n===18))){
     drag={...(hit||{x:x-q.panX,y:y-q.panY}),playing}
     $('view').setPointerCapture(e.pointerId)
     pause(true)
     move(e)
   }else if(hit){
+    if(hit.action==='copyCode'){
+      const report=msg=>{if(s.game===q){q.notice=msg;queue()}}
+      if(navigator.clipboard)navigator.clipboard.writeText('R7K4M2').then(()=>report('COPIED'),()=>report('COPY FAILED'))
+      else report('COPY FAILED')
+      return
+    }
     const dest=act(n,q,hit.action,hit.value)
     if(dest!==undefined){cards[firstScreen+dest].click();cards[firstScreen+dest].scrollIntoView({block:'nearest'});return}
-    if(hit.action==='advance')index=0
+    if(hit.action==='advance'||hit.action==='draw'||n===6)index=0
     rebuild()
   }
 })
@@ -523,9 +561,10 @@ $('view').addEventListener('lostpointercapture',()=>{
 })
 $('view').addEventListener('wheel',e=>{
   const n=id-firstScreen
-  if((n!==2&&n!==3)||s.mode===2)return
+  if((n!==2&&n!==3&&n!==18&&n!==31)||s.mode===2)return
   e.preventDefault()
   const d=Math.sign(e.deltaY)
+  if(n===31){act(n,s.game,'villagers',s.game.scroll+d);queue();return}
   act(n,s.game,n===2?'scroll':'zoom',n===2?s.game.scroll+d:-d)
   queue()
 },{passive:false})
@@ -574,7 +613,7 @@ for (const [k] of sliders)
 $('format').onchange = dimensions
 $('palette').onchange = () => {
   s.palette = $('palette').selectedIndex
-  if (s.palette !== library.length + 1) s.colors = [...library[s.palette ? s.palette - 1 : id].colors]
+  if (s.palette !== library.length + 1) s.colors = !s.palette&&finishes[s.finish]?swatches(s.finish).slice(0,6): !s.palette&&s.finish==="Classic"?classicColors(id-firstScreen):[...library[s.palette ? s.palette - 1 : id].colors]
   palette()
   rebuild()
 }
@@ -657,6 +696,7 @@ onkeydown = (e) => {
     rebuild()
     return
   }
+  if(id===firstScreen+13&&s.game.deleting!=null&&e.key==='Escape'){act(13,s.game,'erase',0);rebuild();return}
   if(id===firstScreen+10&&e.key==='Escape'){act(10,s.game,'cancel');rebuild();return}
   if (e.key === 'Escape') $('stage').classList.remove('expanded')
   if (e.target.matches('select,input')) return
